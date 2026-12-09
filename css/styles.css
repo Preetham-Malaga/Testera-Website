@@ -519,6 +519,9 @@ body.modal-open { overflow: hidden; }
   color: var(--text-on-dark); font-size: 16px; font-weight: 700; text-align: center; text-decoration: none;
 }
 .auth-submit:hover { color: #FFFFFF; background: #152B50; }
+.auth-note { margin: 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--blue-dark); }
+.auth-note:empty { display: none; }
+.auth-forgot[hidden] { display: none; }
 .auth-forgot { align-self: flex-end; font-size: 14px; font-weight: 600; }
 .auth-switch { margin: 4px 0 0; text-align: center; font-size: 14px; color: var(--text-body); }
 .auth-switch a { font-weight: 600; }

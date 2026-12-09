@@ -55,13 +55,13 @@ The endpoint must:
 The site never collects or stores passwords. The sign-up and log-in cards are visual previews. Every "Log in", "Sign up" and "Create account" button links to the app:
 
 ```js
-APP_URL: 'https://app.testera.in',
+APP_URL: '',                 // e.g. 'https://app.testera.in'
 LOGIN_PATH: '/login',
 SIGNUP_PATH: '/signup',
 FORGOT_PASSWORD_PATH: '/forgot-password',
 ```
 
-Change these in `js/config.js` to match the real app. Put only public values in that file: anyone can read it.
+While `APP_URL` is empty, the top-bar buttons open the matching tab in the sign-up section, "Create account" and "Log in" say accounts open soon, and "Forgot password?" is hidden. When the app is live, set `APP_URL` (and the paths, if different) in `js/config.js`. Put only public values in that file: anyone can read it.
 
 ## Before launch: replace placeholders
 

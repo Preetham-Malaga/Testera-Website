@@ -67,8 +67,22 @@
     };
     return base + (paths[kind] || '');
   }
+  var appReady = appLink('login') !== '#signup';
   Array.prototype.forEach.call(document.querySelectorAll('[data-app-link]'), function (a) {
-    a.href = appLink(a.getAttribute('data-app-link'));
+    var kind = a.getAttribute('data-app-link');
+    a.href = appLink(kind);
+    if (appReady) return;
+    // No app yet: top-bar links open the matching tab; card buttons say "opening soon".
+    if (kind === 'forgot') { a.hidden = true; return; }
+    a.addEventListener('click', function (e) {
+      if (a.classList.contains('auth-submit')) {
+        e.preventDefault();
+        var note = a.parentNode.querySelector('.auth-note');
+        if (note) note.textContent = 'Testera accounts open soon. Thanks for your interest!';
+      } else {
+        setAuth(kind === 'login' ? 'login' : 'signup');
+      }
+    });
   });
 
   /* ---------------------------------------------------------------------

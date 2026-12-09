@@ -3,8 +3,10 @@
  * because everything in this file is visible to anyone who opens the site.
  */
 window.TESTERA_CONFIG = {
-  // The Testera app. "Log in" and "Sign up" send people here.
-  APP_URL: 'https://app.testera.in',
+  // The Testera app, for example 'https://app.testera.in'. "Log in" and "Sign up"
+  // send people here. While it is empty, those buttons lead to the sign-up
+  // section, which says sign-ups are opening soon.
+  APP_URL: '',
   LOGIN_PATH: '/login',
   SIGNUP_PATH: '/signup',
   FORGOT_PASSWORD_PATH: '/forgot-password',
