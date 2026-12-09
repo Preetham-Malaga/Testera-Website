@@ -1,0 +1,11 @@
+# Design-tool reference file: never publish
+testera-design-reference.html
+refernce.html
+reference.html
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+node_modules/
