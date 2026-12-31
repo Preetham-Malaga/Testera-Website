@@ -202,7 +202,9 @@
     if (students) document.getElementById('statStudents').textContent = students;
     if (tests) document.getElementById('statTests').textContent = tests;
     var reviews = (data.reviews || []).filter(function (r) { return r && str(r.text); });
-    if (!reviews.length) return;  // keep what index.html shows
+    if (!reviews.length) return;  // no approved review: the section stays hidden
+    document.getElementById('reviews-title').hidden = false;
+    document.getElementById('reviews').hidden = false;
     var figs = document.querySelectorAll('#reviews .review');
     Array.prototype.forEach.call(figs, function (f, i) {
       var r = reviews[i];
