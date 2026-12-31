@@ -464,6 +464,7 @@ body.modal-open { overflow: hidden; }
 .stat-label { margin: 10px 0 0; font-size: 15px; color: var(--text-body); }
 .reviews-title { margin: 96px 0 48px; }
 .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+.reviews[hidden], .reviews-title[hidden] { display: none; }
 .review { margin: 0; padding: 36px; border-radius: 24px; background: var(--sand); }
 .review[hidden] { display: none; }
 .review blockquote { margin: 0; font-family: var(--font-serif); font-size: 26px; line-height: 1.35; font-style: italic; }

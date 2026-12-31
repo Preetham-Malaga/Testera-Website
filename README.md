@@ -45,7 +45,7 @@ Icon paths use the same format as the [Lucide](https://lucide.dev) and Feather i
 In `js/config.js`, set `SUPABASE_URL` (the production project URL) and `SUPABASE_PUBLISHABLE_KEY` (the **public** key; never the secret / service_role key). The site then asks the database's read-only website functions for:
 
 - **courses**: the ones an admin switched on with "Show on website", in "Website order". They replace `data/courses.js`. A course with the same `id` (slug) or name in `data/courses.js` keeps its cover colour and icon from there. Its book shows real counts: Full-length mock tests = level tests, Sectional tests = subject tests, Chapter-wise practice = topic tests. "Previous year papers" is hidden for live courses. "Start free mock test" opens `APP_URL/register?next=/course/<slug>`, so after sign-up the learner lands on that course;
-- **numbers**: "Aspirants practising" = learner accounts, "Mock tests taken" = finished tests. "Selections" has no live number and stays as written in `index.html`;
+- **numbers**: "Aspirants practising" = learner accounts, "Mock tests taken" = finished tests. ("Selections" was removed on 2026-12-31: it had no live number);
 - **reviews**: approved reviews from Admin → Website reviews (up to three). With none approved, `index.html`'s reviews stay.
 
 Answers are kept in the visitor's browser for `LIVE_CACHE_MINUTES` (15). If the database cannot be reached, or no course is switched on yet, the site shows `data/courses.js` and `index.html` as before. Details of each function: `docs/WEBSITE-API.md` in the app repository.
@@ -78,7 +78,7 @@ While `APP_URL` is empty, the top-bar buttons open the matching tab in the sign-
 Search `index.html` for `[`. Replace these placeholders:
 
 - the "What you get" counts in the open book (`[00]`): filled by live data for live courses;
-- the stats (`[00,000+]` and similar) and the three student reviews: live data fills students, tests taken and reviews, but **"Selections" (`[000+]`) must be typed in or removed**;
+- the stats (`[00,000+]`, `[0,000+]`) and the three student reviews: filled by live data. The reviews section stays hidden until a review is approved in Admin;
 - the contact email, phone and city in the footer.
 
 ## Deploy
