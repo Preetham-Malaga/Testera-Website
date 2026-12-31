@@ -5,7 +5,7 @@ The public marketing site for [testera.in](https://testera.in). It's plain HTML,
 ```
 index.html          the page
 css/styles.css      all styles (colours and fonts are CSS variables at the top)
-js/main.js          intro, course carousel, book modal, scroll effects, sign-up/log-in tabs
+js/main.js          intro, course carousel, book modal, scroll effects
 js/config.js        APP_URL (log in / sign up) and API_URL (course data)
 data/courses.js     the course books
 assets/             favicon, app icon, social share image
@@ -62,16 +62,15 @@ The endpoint must:
 
 ## Log in and sign up
 
-The site never collects or stores passwords. The sign-up and log-in cards are visual previews. Every "Log in", "Sign up" and "Create account" button links to the app:
+The site has no sign-up or log-in form and never collects account details. The "Log in", "Sign up free", "Start free mock test" and "Create free account" buttons link to the app:
 
 ```js
 APP_URL: '',                 // e.g. 'https://app.testera.in'
 LOGIN_PATH: '/login',
 SIGNUP_PATH: '/register',     // the app's sign-up page
-FORGOT_PASSWORD_PATH: '/forgot-password',
 ```
 
-While `APP_URL` is empty, the top-bar buttons open the matching tab in the sign-up section, "Create account" and "Log in" say accounts open soon, and "Forgot password?" is hidden. When the app is live, set `APP_URL` (and the paths, if different) in `js/config.js`. Put only public values in that file: anyone can read it.
+While `APP_URL` is empty, those buttons are hidden. When the app is live, set `APP_URL` (and the paths, if different) in `js/config.js`. Put only public values in that file: anyone can read it.
 
 ## Before launch: replace placeholders
 

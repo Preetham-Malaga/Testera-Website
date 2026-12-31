@@ -1,6 +1,6 @@
 /*
  * Testera marketing site
- * Intro, course carousel, book modal, scroll effects and auth tabs.
+ * Intro, course carousel, book modal and scroll effects.
  * Plain JavaScript, no build step.
  */
 (function () {
@@ -22,7 +22,7 @@
   var book = document.getElementById('book');
   var closeBtn = document.getElementById('closeBookBtn');
 
-  var state = { phase: 'idle', idx: 0, book: null, auth: 'signup' };
+  var state = { phase: 'idle', idx: 0, book: null };
   var courses = [];
   var cards = [];
   var timers = [];
@@ -55,34 +55,23 @@
 
   /* ---------------------------------------------------------------------
      Links to the Testera app (log in / sign up). This site never collects
-     passwords: every account action happens in the app.
+     account details: every account action happens in the app.
      --------------------------------------------------------------------- */
   function appLink(kind) {
     var base = String(cfg.APP_URL || '').trim().replace(/\/+$/, '');
-    if (!/^https?:\/\//i.test(base)) return '#signup';
+    if (!/^https?:\/\//i.test(base)) return '';
     var paths = {
       login: cfg.LOGIN_PATH || '/login',
-      signup: cfg.SIGNUP_PATH || '/signup',
-      forgot: cfg.FORGOT_PASSWORD_PATH || '/forgot-password'
+      signup: cfg.SIGNUP_PATH || '/signup'
     };
     return base + (paths[kind] || '');
   }
-  var appReady = appLink('login') !== '#signup';
-  Array.prototype.forEach.call(document.querySelectorAll('[data-app-link]'), function (a) {
-    var kind = a.getAttribute('data-app-link');
-    a.href = appLink(kind);
-    if (appReady) return;
-    // No app yet: top-bar links open the matching tab; card buttons say "opening soon".
-    if (kind === 'forgot') { a.hidden = true; return; }
-    a.addEventListener('click', function (e) {
-      if (a.classList.contains('auth-submit')) {
-        e.preventDefault();
-        var note = a.parentNode.querySelector('.auth-note');
-        if (note) note.textContent = 'Testera accounts open soon. Thanks for your interest!';
-      } else {
-        setAuth(kind === 'login' ? 'login' : 'signup');
-      }
-    });
+  // While APP_URL is not set there is nowhere to send people, so these links stay hidden.
+  var appReady = appLink('login') !== '';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-app-link], .js-book-signup'), function (a) {
+    var url = appLink(a.getAttribute('data-app-link') || 'signup');
+    if (url) a.href = url;
+    else a.hidden = true;
   });
 
   /* ---------------------------------------------------------------------
@@ -389,10 +378,8 @@
     }
     each('.js-row-pyp', function (n) { n.hidden = !!c.tests; });
     // With the app live, the book's buttons open sign-up and land on this course afterwards.
-    each('.js-book-signup', function (a) {
-      a.href = appReady && c.slug
-        ? appLink('signup') + '?next=' + encodeURIComponent('/course/' + c.slug)
-        : (appReady ? appLink('signup') : '#signup');
+    if (appReady) each('.js-book-signup', function (a) {
+      a.href = c.slug ? appLink('signup') + '?next=' + encodeURIComponent('/course/' + c.slug) : appLink('signup');
     });
   }
   function each(sel, fn) { Array.prototype.forEach.call(modal.querySelectorAll(sel), fn); }
@@ -437,12 +424,6 @@
 
   closeBtn.addEventListener('click', function () { closeBook(); });
   modal.addEventListener('click', function (e) { if (e.target === modal) closeBook(); });
-  Array.prototype.forEach.call(document.querySelectorAll('.js-book-signup'), function (a) {
-    a.addEventListener('click', function () {
-      if (/^https?:/i.test(a.getAttribute('href') || '')) return;  // goes to the app
-      setAuth('signup'); closeBook(false);
-    });
-  });
 
   document.addEventListener('keydown', function (e) {
     if (state.book === null || modal.hidden) return;
@@ -461,37 +442,6 @@
   });
 
   /* ---------------------------------------------------------------------
-     Sign up / Log in tabs
-     --------------------------------------------------------------------- */
-  var tabs = { signup: document.getElementById('tab-signup'), login: document.getElementById('tab-login') };
-  var panels = { signup: document.getElementById('panel-signup'), login: document.getElementById('panel-login') };
-
-  function setAuth(mode, focusTab) {
-    state.auth = mode;
-    Object.keys(tabs).forEach(function (k) {
-      var on = k === mode;
-      tabs[k].setAttribute('aria-selected', on ? 'true' : 'false');
-      tabs[k].tabIndex = on ? 0 : -1;
-      panels[k].hidden = !on;
-    });
-    if (focusTab) tabs[mode].focus();
-  }
-  tabs.signup.addEventListener('click', function () { setAuth('signup'); });
-  tabs.login.addEventListener('click', function () { setAuth('login'); });
-  document.querySelector('.auth-tabs').addEventListener('keydown', function (e) {
-    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) === -1) return;
-    e.preventDefault();
-    var next = e.key === 'Home' ? 'signup' : e.key === 'End' ? 'login' : (state.auth === 'signup' ? 'login' : 'signup');
-    setAuth(next, true);
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('.js-show-login'), function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); setAuth('login', true); });
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('.js-show-signup'), function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); setAuth('signup', true); });
-  });
-
-  /* ---------------------------------------------------------------------
      Intro: pen floats → cap slides off → ink drop → splash → hero pulls in
      --------------------------------------------------------------------- */
   function setPhase(p) {
@@ -505,9 +455,9 @@
     setPhase('open');
     later(function () {
       setPhase('entered');
-      later(function () { page.classList.add('intro-gone'); }, 2000);
-      later(autoTick, 4500);
-    }, 4300);
+      later(function () { page.classList.add('intro-gone'); }, 1000);
+      later(autoTick, 3000);
+    }, 3500);
   }
 
   function replay() {

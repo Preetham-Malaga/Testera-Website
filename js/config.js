@@ -4,12 +4,10 @@
  */
 window.TESTERA_CONFIG = {
   // The Testera app, for example 'https://app.testera.in'. "Log in" and "Sign up"
-  // send people here. While it is empty, those buttons lead to the sign-up
-  // section, which says sign-ups are opening soon.
+  // send people here. While it is empty, those buttons are hidden.
   APP_URL: 'https://app.testera.in',
   LOGIN_PATH: '/login',
   SIGNUP_PATH: '/register',
-  FORGOT_PASSWORD_PATH: '/forgot-password',
 
   // Live data from the Testera database: courses, numbers and reviews.
   // SUPABASE_URL: the production project URL, e.g. 'https://<project>.supabase.co'.
