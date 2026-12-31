@@ -77,8 +77,7 @@ While `APP_URL` is empty, those buttons are hidden. When the app is live, set `A
 Search `index.html` for `[`. Replace these placeholders:
 
 - the "What you get" counts in the open book (`[00]`): filled by live data for live courses;
-- the stats (`[00,000+]`, `[0,000+]`) and the three student reviews: filled by live data. The reviews section stays hidden until a review is approved in Admin;
-- the contact email, phone and city in the footer.
+- the stats (`[00,000+]`, `[0,000+]`) and the three student reviews: filled by live data. The reviews section stays hidden until a review is approved in Admin.
 
 ## Deploy
 
