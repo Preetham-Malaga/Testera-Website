@@ -40,9 +40,19 @@ The carousel works with any number of courses. Six fills it best.
 
 Icon paths use the same format as the [Lucide](https://lucide.dev) and Feather icon sets: copy the `d` values of the icon's `<path>` elements and join them with spaces.
 
-### Loading courses from the app's API
+### Live data from the Testera database
 
-In `js/config.js`, set `API_URL`, for example `'https://api.testera.in'`. The site then fetches `API_URL + '/public/exams'` and uses `data/courses.js` only if that request fails.
+In `js/config.js`, set `SUPABASE_URL` (the production project URL) and `SUPABASE_PUBLISHABLE_KEY` (the **public** key; never the secret / service_role key). The site then asks the database's read-only website functions for:
+
+- **courses**: the ones an admin switched on with "Show on website", in "Website order". They replace `data/courses.js`. A course with the same `id` (slug) or name in `data/courses.js` keeps its cover colour and icon from there. Its book shows real counts: Full-length mock tests = level tests, Sectional tests = subject tests, Chapter-wise practice = topic tests. "Previous year papers" is hidden for live courses. "Start free mock test" opens `APP_URL/register?next=/course/<slug>`, so after sign-up the learner lands on that course;
+- **numbers**: "Aspirants practising" = learner accounts, "Mock tests taken" = finished tests. "Selections" has no live number and stays as written in `index.html`;
+- **reviews**: approved reviews from Admin → Website reviews (up to three). With none approved, `index.html`'s reviews stay.
+
+Answers are kept in the visitor's browser for `LIVE_CACHE_MINUTES` (15). If the database cannot be reached, or no course is switched on yet, the site shows `data/courses.js` and `index.html` as before. Details of each function: `docs/WEBSITE-API.md` in the app repository.
+
+### Loading courses from another API (older option)
+
+Used only while `SUPABASE_URL` is empty. In `js/config.js`, set `API_URL`, for example `'https://api.testera.in'`. The site then fetches `API_URL + '/public/exams'` and uses `data/courses.js` only if that request fails.
 
 The endpoint must:
 
@@ -57,7 +67,7 @@ The site never collects or stores passwords. The sign-up and log-in cards are vi
 ```js
 APP_URL: '',                 // e.g. 'https://app.testera.in'
 LOGIN_PATH: '/login',
-SIGNUP_PATH: '/signup',
+SIGNUP_PATH: '/register',     // the app's sign-up page
 FORGOT_PASSWORD_PATH: '/forgot-password',
 ```
 
@@ -67,8 +77,8 @@ While `APP_URL` is empty, the top-bar buttons open the matching tab in the sign-
 
 Search `index.html` for `[`. Replace these placeholders:
 
-- the "What you get" counts in the open book (`[00]`);
-- the stats (`[00,000+]` and similar) and the three student reviews;
+- the "What you get" counts in the open book (`[00]`): filled by live data for live courses;
+- the stats (`[00,000+]` and similar) and the three student reviews: live data fills students, tests taken and reviews, but **"Selections" (`[000+]`) must be typed in or removed**;
 - the contact email, phone and city in the footer.
 
 ## Deploy

@@ -313,6 +313,7 @@ body.modal-open { overflow: hidden; }
 .book-eyebrow { margin: 0; font-size: clamp(9px, 1vw, 11px); letter-spacing: .3em; text-transform: uppercase; color: var(--brown); }
 .book-list { margin-top: clamp(10px, 2vw, 22px); display: flex; flex-direction: column; font-size: clamp(11px, 1.4vw, 15px); }
 .book-row { display: flex; justify-content: space-between; gap: 8px; padding: clamp(8px, 1.3vw, 14px) 0; border-bottom: 1px solid var(--line-page); }
+.book-row[hidden] { display: none; }
 .book-count { font-weight: 600; }
 .book-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .btn-ink {
@@ -464,6 +465,7 @@ body.modal-open { overflow: hidden; }
 .reviews-title { margin: 96px 0 48px; }
 .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
 .review { margin: 0; padding: 36px; border-radius: 24px; background: var(--sand); }
+.review[hidden] { display: none; }
 .review blockquote { margin: 0; font-family: var(--font-serif); font-size: 26px; line-height: 1.35; font-style: italic; }
 .review figcaption { margin-top: 24px; font-size: 14px; color: var(--text-body); }
 

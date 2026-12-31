@@ -105,12 +105,14 @@
     var subjects = Array.isArray(x.subjects) ? x.subjects : [];
     return {
       id: str(x.id || x.slug || x.code) || 'exam-' + i,
+      slug: str(x.slug),
       category: str(x.category || x.cat),
       name: name,
       color: safeColor(x.color || x.tone),
       icon: safeIcon(x.icon),
       about: str(x.about || x.description),
-      subjects: subjects.map(function (s) { return str(typeof s === 'string' ? s : s && s.name); }).filter(Boolean)
+      subjects: subjects.map(function (s) { return str(typeof s === 'string' ? s : s && s.name); }).filter(Boolean),
+      tests: x.tests && typeof x.tests === 'object' ? x.tests : null
     };
   }
   function normalizeList(list) {
@@ -138,6 +140,90 @@
         if (window.console) console.warn('Testera: could not load courses from the API, using data/courses.js.', err);
       })
       .then(function () { clearTimeout(t); });
+  }
+
+  /* ---------------------------------------------------------------------
+     Live data from the Testera database (Supabase, public key only).
+     Four read-only functions: website_courses, website_stats, website_reviews
+     (website_subjects is not used on this page). Kept in the visitor's browser
+     for LIVE_CACHE_MINUTES. Any failure keeps data/courses.js and index.html.
+     --------------------------------------------------------------------- */
+  var LIVE_URL = str(cfg.SUPABASE_URL).replace(/\/+$/, '');
+  var LIVE_KEY = str(cfg.SUPABASE_PUBLISHABLE_KEY);
+  var liveOn = /^https:\/\//i.test(LIVE_URL) && !!LIVE_KEY && !!window.fetch;
+  var CACHE_KEY = 'testera-live-v1';
+  // The app's card colours are names; book covers need deep tones.
+  var TONES = {
+    navy: '#153D7A', lavender: '#4B3F8C', sky: '#1F5F8B', mint: '#0D5A4E', peach: '#8A3A14',
+    butter: '#7A5A10', rose: '#8C2F4B', teal: '#0E5E66', plum: '#5E2A5E', slate: '#3B4654'
+  };
+
+  function rpc(name) {
+    return fetch(LIVE_URL + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { apikey: LIVE_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: '{}',
+      credentials: 'omit'
+    }).then(function (r) { if (!r.ok) throw new Error(name + ' HTTP ' + r.status); return r.json(); });
+  }
+  function readCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      var mins = Number(cfg.LIVE_CACHE_MINUTES) || 15;
+      return c && c.at && Date.now() - c.at < mins * 60000 ? c.data : null;
+    } catch (e) { return null; }
+  }
+  function writeCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { /* private mode */ }
+  }
+  function liveCourse(x) {
+    // Keep the hand-made cover (colour and icon) when data/courses.js has the same course.
+    var local = (window.TESTERA_COURSES || []).filter(function (l) {
+      return l && (l.id === x.slug || str(l.name).toLowerCase() === str(x.name).toLowerCase());
+    })[0];
+    return {
+      slug: x.slug, name: x.name, category: x.category, description: x.description,
+      color: local ? local.color : (TONES[x.color] || DEFAULT_COLOR),
+      icon: local ? local.icon : '',
+      about: x.description || (local && local.about),
+      subjects: x.subjects, tests: x.tests
+    };
+  }
+  function fmt(n) {
+    n = Number(n);
+    if (!isFinite(n) || n <= 0) return null;
+    return n.toLocaleString('en-IN') + '+';
+  }
+  function applyLive(data) {
+    var list = normalizeList((data.courses || []).map(liveCourse));
+    if (list) setCourses(list);
+    var s = data.stats || {};
+    var students = fmt(s.students), tests = fmt(s.testsTaken);
+    if (students) document.getElementById('statStudents').textContent = students;
+    if (tests) document.getElementById('statTests').textContent = tests;
+    var reviews = (data.reviews || []).filter(function (r) { return r && str(r.text); });
+    if (!reviews.length) return;  // keep what index.html shows
+    var figs = document.querySelectorAll('#reviews .review');
+    Array.prototype.forEach.call(figs, function (f, i) {
+      var r = reviews[i];
+      if (!r) { f.hidden = true; return; }
+      f.hidden = false;
+      f.querySelector('blockquote').textContent = '\u201C' + str(r.text) + '\u201D';
+      f.querySelector('figcaption').textContent = str(r.displayName) + (r.course && r.course.name ? ' \u00B7 ' + str(r.course.name) : '');
+    });
+  }
+  function loadLive() {
+    var cached = readCache();
+    if (cached) { applyLive(cached); return; }
+    Promise.all([rpc('website_courses'), rpc('website_stats'), rpc('website_reviews')])
+      .then(function (res) {
+        var data = { courses: res[0], stats: res[1], reviews: res[2] };
+        writeCache(data);
+        applyLive(data);
+      })
+      .catch(function (err) {
+        if (window.console) console.warn('Testera: could not load live data, using data/courses.js.', err);
+      });
   }
 
   /* ---------------------------------------------------------------------
@@ -293,6 +379,19 @@
       list.textContent = '';
       c.subjects.forEach(function (s) { list.appendChild(el('li', null, s)); });
     });
+    // Live courses carry real test counts. The app has no previous-year papers, so that row is hidden for them.
+    if (c.tests) {
+      each('.js-count-level', function (n) { n.textContent = String(Number(c.tests.levelTests) || 0); });
+      each('.js-count-subject', function (n) { n.textContent = String(Number(c.tests.subjectTests) || 0); });
+      each('.js-count-topic', function (n) { n.textContent = String(Number(c.tests.topicTests) || 0); });
+    }
+    each('.js-row-pyp', function (n) { n.hidden = !!c.tests; });
+    // With the app live, the book's buttons open sign-up and land on this course afterwards.
+    each('.js-book-signup', function (a) {
+      a.href = appReady && c.slug
+        ? appLink('signup') + '?next=' + encodeURIComponent('/course/' + c.slug)
+        : (appReady ? appLink('signup') : '#signup');
+    });
   }
   function each(sel, fn) { Array.prototype.forEach.call(modal.querySelectorAll(sel), fn); }
 
@@ -337,7 +436,10 @@
   closeBtn.addEventListener('click', function () { closeBook(); });
   modal.addEventListener('click', function (e) { if (e.target === modal) closeBook(); });
   Array.prototype.forEach.call(document.querySelectorAll('.js-book-signup'), function (a) {
-    a.addEventListener('click', function () { setAuth('signup'); closeBook(false); });
+    a.addEventListener('click', function () {
+      if (/^https?:/i.test(a.getAttribute('href') || '')) return;  // goes to the app
+      setAuth('signup'); closeBook(false);
+    });
   });
 
   document.addEventListener('keydown', function (e) {
@@ -446,7 +548,7 @@
      Start
      --------------------------------------------------------------------- */
   setCourses(normalizeList(window.TESTERA_COURSES) || []);
-  loadFromApi();
+  if (liveOn) loadLive(); else loadFromApi();
   initScrollEffects();
 
   if (reduceMotion) {

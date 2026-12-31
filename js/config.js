@@ -1,5 +1,5 @@
 /*
- * Site settings. Public values only: never put keys, tokens or passwords here,
+ * Site settings. Public values only: never put secret keys, tokens or passwords here,
  * because everything in this file is visible to anyone who opens the site.
  */
 window.TESTERA_CONFIG = {
@@ -8,11 +8,20 @@ window.TESTERA_CONFIG = {
   // section, which says sign-ups are opening soon.
   APP_URL: '',
   LOGIN_PATH: '/login',
-  SIGNUP_PATH: '/signup',
+  SIGNUP_PATH: '/register',
   FORGOT_PASSWORD_PATH: '/forgot-password',
 
-  // Leave empty to use data/courses.js.
-  // When set (for example 'https://api.testera.in'), courses are loaded from
-  // API_URL + '/public/exams', with data/courses.js as the fallback.
+  // Live data from the Testera database: courses, numbers and reviews.
+  // SUPABASE_URL: the production project URL, e.g. 'https://<project>.supabase.co'.
+  // SUPABASE_PUBLISHABLE_KEY: the PUBLIC key only (Supabase "publishable" / "anon").
+  //   NEVER the service_role / secret key.
+  // Leave either empty to use data/courses.js and the numbers written in index.html.
+  SUPABASE_URL: '',
+  SUPABASE_PUBLISHABLE_KEY: '',
+
+  // Minutes the live data is kept in the visitor's browser before asking again.
+  LIVE_CACHE_MINUTES: 15,
+
+  // Older option, used only when SUPABASE_URL is empty: courses from API_URL + '/public/exams'.
   API_URL: ''
 };

@@ -139,10 +139,10 @@
       <div class="pg-in">
         <p class="book-eyebrow">What you get</p>
         <div class="book-list">
-          <div class="book-row"><span>Full-length mock tests</span><span class="book-count">[00]</span></div>
-          <div class="book-row"><span>Sectional tests</span><span class="book-count">[00]</span></div>
-          <div class="book-row"><span>Previous year papers</span><span class="book-count">[00]</span></div>
-          <div class="book-row"><span>Chapter-wise practice</span><span class="book-count">[00]</span></div>
+          <div class="book-row"><span>Full-length mock tests</span><span class="book-count js-count-level">[00]</span></div>
+          <div class="book-row"><span>Sectional tests</span><span class="book-count js-count-subject">[00]</span></div>
+          <div class="book-row js-row-pyp"><span>Previous year papers</span><span class="book-count">[00]</span></div>
+          <div class="book-row"><span>Chapter-wise practice</span><span class="book-count js-count-topic">[00]</span></div>
         </div>
         <div class="book-actions">
           <a href="#signup" class="btn-ink js-book-signup">Start free mock test</a>
@@ -267,12 +267,12 @@
 <!-- Replace the [bracketed] placeholders with real numbers and reviews before launch. -->
 <section id="results" class="section-results wrap" aria-labelledby="reviews-title">
   <div class="rv stats">
-    <div><p class="stat-num">[00,000+]</p><p class="stat-label">Aspirants practising</p></div>
+    <div><p class="stat-num" id="statStudents">[00,000+]</p><p class="stat-label">Aspirants practising</p></div>
     <div><p class="stat-num">[000+]</p><p class="stat-label">Selections</p></div>
-    <div><p class="stat-num">[0,000+]</p><p class="stat-label">Mock tests taken</p></div>
+    <div><p class="stat-num" id="statTests">[0,000+]</p><p class="stat-label">Mock tests taken</p></div>
   </div>
   <h2 class="rv h2 reviews-title" id="reviews-title">What students say</h2>
-  <div class="reviews">
+  <div class="reviews" id="reviews">
     <figure class="card rv review"><blockquote>“[A real student review goes here.]”</blockquote><figcaption>[Student name] · [Exam]</figcaption></figure>
     <figure class="card rv review"><blockquote>“[A real student review goes here.]”</blockquote><figcaption>[Student name] · [Exam]</figcaption></figure>
     <figure class="card rv review"><blockquote>“[A real student review goes here.]”</blockquote><figcaption>[Student name] · [Exam]</figcaption></figure>
